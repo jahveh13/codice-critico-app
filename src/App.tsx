@@ -7,6 +7,11 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { FontScale, UtilityBar } from './components/UtilityBar';
 import { PassageCategory, PASSAGES } from './data/passages';
 import {
+  configureDailyNotifications,
+  listenNotificationTap,
+  loadNotificationSettings,
+} from './utils/dailyNotifications';
+import {
   formatSpanishDate,
   getDailyPassageByCategory,
   getDateForOffset,
@@ -113,6 +118,29 @@ export default function App() {
       // ignore
     }
   }, [notesById]);
+
+  useEffect(() => {
+    const settings = loadNotificationSettings();
+    if (settings.enabled) {
+      void configureDailyNotifications(settings);
+    }
+
+    let cleanup: (() => void) | undefined;
+    void listenNotificationTap((passageId) => {
+      setManualPassageId(passageId);
+      setActiveNavSection('hoy');
+      const el = document.getElementById('lectura-diaria');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }).then((fn) => {
+      cleanup = fn;
+    });
+
+    return () => {
+      if (cleanup) cleanup();
+    };
+  }, []);
 
   const dailyContradiction = useMemo(
     () => getDailyPassageByCategory(dayOffset, 'contradictorio'),

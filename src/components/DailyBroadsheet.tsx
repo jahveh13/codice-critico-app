@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Bell,
+  BellRing,
   Bookmark,
   BookOpenCheck,
   Check,
@@ -11,6 +13,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import { BiblicalPassage, PassageCategory } from '../data/passages';
+import {
+  configureDailyNotifications,
+  DailyNotificationSettings,
+  loadNotificationSettings,
+  NotificationTopic,
+  sendTestNotificationNow,
+} from '../utils/dailyNotifications';
 import { formatCitationText, getPlateForPassage } from '../utils/datePassage';
 import { FontScale } from './UtilityBar';
 
@@ -71,6 +80,11 @@ export const DailyBroadsheet: React.FC<DailyBroadsheetProps> = ({
   const [imgFailed, setImgFailed] = useState(false);
   const [draftNote, setDraftNote] = useState(userNote);
   const [noteSavedFeedback, setNoteSavedFeedback] = useState(false);
+  const [notifSettings, setNotifSettings] = useState<DailyNotificationSettings>(() =>
+    loadNotificationSettings()
+  );
+  const [showNotifPanel, setShowNotifPanel] = useState(false);
+  const [notifFeedback, setNotifFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     setDraftNote(userNote);
@@ -152,18 +166,37 @@ export const DailyBroadsheet: React.FC<DailyBroadsheetProps> = ({
             <span aria-hidden="true">·</span>
             <span className="capitalize">{formattedDate}</span>
           </div>
-          {!isViewingDailyContradiction && (
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => {
-                onChangeDailyMode('contradictorio');
-                onReturnToToday();
-              }}
-              className="self-start sm:self-auto text-xs font-semibold text-[#1E3A8A] dark:text-[#93C5FD] underline underline-offset-4 hover:opacity-80 cursor-pointer py-1"
+              onClick={() => setShowNotifPanel((prev) => !prev)}
+              aria-expanded={showNotifPanel}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E3A8A] dark:text-[#93C5FD] hover:underline underline-offset-4 cursor-pointer py-1"
             >
-              Ver contradicción de hoy
+              {notifSettings.enabled ? (
+                <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>
+                {notifSettings.enabled
+                  ? `Alerta diaria: ${String(notifSettings.hour).padStart(2, '0')}:00`
+                  : 'Activar alerta diaria'}
+              </span>
             </button>
-          )}
+            {!isViewingDailyContradiction && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeDailyMode('contradictorio');
+                  onReturnToToday();
+                }}
+                className="text-xs font-semibold text-[#1E3A8A] dark:text-[#93C5FD] underline underline-offset-4 hover:opacity-80 cursor-pointer py-1"
+              >
+                Ver contradicción de hoy
+              </button>
+            )}
+          </div>
         </div>
 
         <p className="font-serif text-xl sm:text-2xl font-semibold text-stone-900 dark:text-stone-100 leading-snug mb-1.5">
@@ -175,6 +208,100 @@ export const DailyBroadsheet: React.FC<DailyBroadsheetProps> = ({
         <p className="mt-2.5 font-mono tabular-nums text-xs text-stone-500 dark:text-stone-400">
           {dailyContradiction.reference} vs. {dailyContradiction.secondaryReference}
         </p>
+
+        {showNotifPanel && (
+          <div className="mt-4 pt-4 border-t border-stone-200 dark:border-stone-800 space-y-3 text-xs sm:text-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
+                <span>Contenido:</span>
+                <select
+                  value={notifSettings.topic}
+                  onChange={async (e) => {
+                    const updated: DailyNotificationSettings = {
+                      ...notifSettings,
+                      topic: e.target.value as NotificationTopic,
+                    };
+                    setNotifSettings(updated);
+                    if (updated.enabled) {
+                      const res = await configureDailyNotifications(updated);
+                      setNotifFeedback(res.message);
+                    }
+                  }}
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F6] dark:bg-[#111110] text-stone-900 dark:text-stone-100"
+                >
+                  <option value="contradictorio">Contradicción del día</option>
+                  <option value="erroneo">Error bíblico del día</option>
+                  <option value="alternado">Alternado (contradicción y error)</option>
+                </select>
+              </label>
+
+              <label className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
+                <span>Hora:</span>
+                <select
+                  value={notifSettings.hour}
+                  onChange={async (e) => {
+                    const updated: DailyNotificationSettings = {
+                      ...notifSettings,
+                      hour: Number(e.target.value),
+                    };
+                    setNotifSettings(updated);
+                    if (updated.enabled) {
+                      const res = await configureDailyNotifications(updated);
+                      setNotifFeedback(res.message);
+                    }
+                  }}
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F6] dark:bg-[#111110] text-stone-900 dark:text-stone-100"
+                >
+                  <option value={7}>07:00</option>
+                  <option value={8}>08:00</option>
+                  <option value={9}>09:00</option>
+                  <option value={12}>12:00</option>
+                  <option value={19}>19:00</option>
+                  <option value={21}>21:00</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  const updated: DailyNotificationSettings = {
+                    ...notifSettings,
+                    enabled: !notifSettings.enabled,
+                  };
+                  setNotifSettings(updated);
+                  const res = await configureDailyNotifications(updated);
+                  setNotifFeedback(res.message);
+                }}
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+                  notifSettings.enabled
+                    ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                    : 'bg-[#1E3A8A] text-white dark:bg-[#2563EB]'
+                }`}
+              >
+                {notifSettings.enabled ? 'Desactivar alerta diaria' : 'Guardar y activar'}
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await sendTestNotificationNow(notifSettings.topic);
+                  setNotifFeedback(res.message);
+                }}
+                className="min-h-[40px] px-3.5 py-1.5 rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F6] dark:bg-[#111110] text-stone-800 dark:text-stone-200 hover:border-stone-500 cursor-pointer"
+              >
+                Probar notificación ahora
+              </button>
+            </div>
+
+            {notifFeedback && (
+              <p className="text-xs text-[#1E3A8A] dark:text-[#93C5FD]">
+                {notifFeedback}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Daily Edition Category Switcher */}
