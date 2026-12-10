@@ -1,0 +1,6 @@
+{
+  "name": "Códice Crítico",
+  "description": "Lectura diaria y archivo histórico-crítico de pasajes bíblicos controvertidos, erróneos y contradictorios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
