@@ -171,12 +171,12 @@ export const DailyBroadsheet: React.FC<DailyBroadsheetProps> = ({
               type="button"
               onClick={() => setShowNotifPanel((prev) => !prev)}
               aria-expanded={showNotifPanel}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E3A8A] dark:text-[#93C5FD] hover:underline underline-offset-4 cursor-pointer py-1"
+              className="min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#1E3A8A]/30 dark:border-[#93C5FD]/30 bg-[#F9F8F6] dark:bg-[#111110] text-xs sm:text-sm font-medium text-[#1E3A8A] dark:text-[#93C5FD] hover:border-[#1E3A8A] dark:hover:border-[#93C5FD] transition-colors cursor-pointer"
             >
               {notifSettings.enabled ? (
-                <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
+                <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
               ) : (
-                <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+                <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
               )}
               <span>
                 {notifSettings.enabled
