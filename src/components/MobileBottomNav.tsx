@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bookmark, BookOpen, Library, Scale } from 'lucide-react';
+import { Bookmark, BookOpen, HelpCircle, Library, Scale } from 'lucide-react';
 import { NavTarget } from './Header';
 
 interface MobileBottomNavProps {
@@ -19,11 +19,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
   }[] = [
     { id: 'hoy', label: 'Hoy', icon: BookOpen },
-    { id: 'contradicciones', label: 'Contradicción', icon: Scale },
+    { id: 'quiz', label: 'Quiz', icon: HelpCircle },
+    { id: 'contradicciones', label: 'Comparar', icon: Scale },
     { id: 'archivo', label: 'Archivo', icon: Library },
     {
       id: 'guardados',
-      label: savedCount > 0 ? `Guardados (${savedCount})` : 'Guardados',
+      label: savedCount > 0 ? `Guard. (${savedCount})` : 'Guardados',
       icon: Bookmark,
     },
   ];
@@ -33,7 +34,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       aria-label="Navegación móvil inferior"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-stone-200 dark:border-stone-800 bg-[#F9F8F6]/95 dark:bg-[#111110]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4 h-16">
+      <div className="grid grid-cols-5 h-16">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = activeSection === item.id;
@@ -50,7 +51,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               }`}
             >
               <Icon className="w-5 h-5 shrink-0" aria-hidden={true} />
-              <span className="text-[11px] leading-none truncate max-w-full">
+              <span className="text-[10px] leading-none truncate max-w-full">
                 {item.label}
               </span>
             </button>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArchiveExplorer, ArchiveFilterTab, TestamentFilter } from './components/ArchiveExplorer';
+import { BibleQuiz } from './components/BibleQuiz';
 import { DailyBroadsheet } from './components/DailyBroadsheet';
 import { Header, NavTarget } from './components/Header';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -182,6 +183,9 @@ export default function App() {
         setDayOffset(0);
         scrollToSection('lectura-diaria');
         break;
+      case 'quiz':
+        scrollToSection('quiz');
+        break;
       case 'contradicciones':
         setActiveTab('contradictorio');
         scrollToSection('archivo');
@@ -304,6 +308,8 @@ export default function App() {
           }}
         />
 
+        <BibleQuiz onOpenPassage={handleSelectPassageFromArchive} />
+
         <ArchiveExplorer
           passages={PASSAGES}
           activeTab={activeTab}
@@ -332,6 +338,13 @@ export default function App() {
               className="hover:text-stone-900 dark:hover:text-stone-100 underline-offset-4 hover:underline cursor-pointer"
             >
               Pasaje de hoy
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavigate('quiz')}
+              className="hover:text-stone-900 dark:hover:text-stone-100 underline-offset-4 hover:underline cursor-pointer"
+            >
+              Quiz en contexto
             </button>
             <button
               type="button"

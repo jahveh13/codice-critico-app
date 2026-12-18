@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type NavTarget = 'hoy' | 'contradicciones' | 'archivo' | 'guardados';
+export type NavTarget = 'hoy' | 'quiz' | 'contradicciones' | 'archivo' | 'guardados';
 
 interface HeaderProps {
   onNavigate: (target: NavTarget) => void;
@@ -29,6 +29,13 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate, onRandomPassage }) =
             className="hover:text-stone-900 dark:hover:text-stone-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3A8A]"
           >
             Hoy
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('quiz')}
+            className="hover:text-stone-900 dark:hover:text-stone-100 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3A8A]"
+          >
+            Quiz
           </button>
           <button
             type="button"
